@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Волшебный Фонарик - Спасатель букв</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #020617;
+            font-family: 'Century Gothic', 'Verdana', cursive;
+            overflow: hidden;
+            touch-action: pan-x pan-y;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #020617 !important;
+        }
+
+        .cards-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .card {
+            flex: 0 0 100%;
+            height: 100%;
+            overflow-y: auto;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            scrollbar-width: thin;
+            background: transparent;
+        }
+
+        .fixed-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background: #020617;
+        }
+
+        .houses-svg-bg {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 38%;
+            z-index: 1;
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .houses-svg-bg svg {
+            width: 100%;
+            max-width: 1600px;
+            height: 100%;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .content {
+            position: relative;
+            z-index: 200;
+            flex: 1;
+            background: transparent;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-panel {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 60px;
+            padding: 8px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border: none;
+            position: relative;
+        }
+
+        .title-section {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+
+        .main-title {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #FFD966;
+            text-shadow: 0 0 8px #ffaa33;
+        }
+
+        .moon-stars-decor {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-left: 20px;
+            margin-top: 8px;
+            position: relative;
+        }
+        .moon-emojii {
+            font-size: 3.5rem;
+            filter: drop-shadow(0 0 12px #FFD966);
+            animation: gentleFloat 3s ease-in-out infinite;
+            line-height: 1;
+        }
+        .chaotic-stars {
+            position: relative;
+            margin-top: 10px;
+            min-height: 90px;
+            width: 240px;
+        }
+        .chaotic-stars span {
+            position: absolute;
+            display: inline-block;
+            font-size: 1.3rem;
+            animation: pulseStar 1.2s ease-in-out infinite;
+        }
+        .chaotic-stars span:nth-child(1) { top: 0px; left: 10px; animation-delay: 0s; }
+        .chaotic-stars span:nth-child(2) { top: 5px; left: 70px; animation-delay: 0.3s; }
+        .chaotic-stars span:nth-child(3) { top: 0px; left: 130px; animation-delay: 0.6s; }
+        .chaotic-stars span:nth-child(4) { top: 40px; left: 40px; animation-delay: 0.9s; }
+        .chaotic-stars span:nth-child(5) { top: 45px; left: 100px; animation-delay: 0.2s; }
+        
+        @keyframes gentleFloat {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+        @keyframes pulseStar {
+            0% { opacity: 0.4; text-shadow: 0 0 0px gold; transform: scale(0.7);}
+            50% { opacity: 1; text-shadow: 0 0 10px #ffdd77; transform: scale(1.2);}
+            100% { opacity: 0.4; text-shadow: 0 0 0px gold; transform: scale(0.7);}
+        }
+
+        .torch-icon-header {
+            font-size: 2.8rem;
+            cursor: pointer;
+            filter: drop-shadow(0 0 8px #ffaa44);
+            background: transparent;
+            border: none;
+            padding: 5px 12px;
+            transition: 0.05s linear;
+        }
+        .torch-icon-header:active { transform: scale(0.92); }
+
+        .page-badge {
+            background: #000000aa;
+            padding: 5px 16px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            color: #FFE3A4;
+            border: none;
+        }
+
+        .legend-text {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 40px;
+            padding: 20px 24px;
+            margin: 5px 0 12px 0;
+            font-size: 1.5rem;
+            font-weight: normal;
+            line-height: 1.5;
+            color: #FFECB3;
+            text-align: center;
+            border-left: none;
+            backdrop-filter: blur(3px);
+        }
+        .legend-text p { margin: 8px 0; }
+        @media (max-width: 700px) {
+            .legend-text { font-size: 1.2rem; padding: 16px 18px; }
+            .moon-emojii { font-size: 2.8rem; }
+            .chaotic-stars span { font-size: 1rem; }
+            .chaotic-stars { width: 200px; min-height: 75px; }
+            .chaotic-stars span:nth-child(1) { left: 5px; top: 0px; }
+            .chaotic-stars span:nth-child(2) { left: 60px; top: 5px; }
+            .chaotic-stars span:nth-child(3) { left: 115px; top: 0px; }
+            .chaotic-stars span:nth-child(4) { left: 30px; top: 35px; }
+            .chaotic-stars span:nth-child(5) { left: 85px; top: 40px; }
+        }
+
+        .word-slot-wrapper { display: flex; align-items: center; gap: 8px; background: transparent; }
+        .words-builder-top { background: transparent; padding: 8px 0; margin: 5px 0 10px 0; display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; z-index: 25; }
+        .word-buttons { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+
+        .word-btn {
+            background: #2a3a4e;
+            border-radius: 60px;
+            padding: 12px 24px;
+            min-width: 140px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ffefb0;
+            box-shadow: 0 4px 0 #0f1a24;
+            cursor: pointer;
+            transition: 0.05s linear;
+            border: none;
+        }
+        .word-btn.active { background: #4a6a8e; box-shadow: 0 0 0 2px #ffcc44, 0 4px 0 #0f1a24; color: #fff2c9; }
+        .word-btn.completed { background: #2e7d5e; box-shadow: 0 0 12px #5effab; cursor: default; opacity: 0.8; text-decoration: underline; }
+        .word-btn.error { background: #8b3a3a; box-shadow: 0 4px 0 #4a1a1a; animation: shake 0.3s ease-in-out; }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+        .clear-word-btn {
+            background: #5a3a2a;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            font-size: 1.4rem;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #2a1a0a;
+            transition: 0.05s linear;
+            color: #ffdd99;
+            font-weight: bold;
+        }
+        .clear-word-btn:active { transform: translateY(2px); box-shadow: none; }
+
+        .city-scene { flex: 1; min-height: 320px; background: transparent; border-radius: 50px; margin: 5px 0 0 0; position: relative; border: none; }
+        .letters-area { position: relative; width: 100%; height: 100%; min-height: 320px; }
+
+        .letter-card {
+            position: absolute;
+            font-size: 2.8rem;
+            font-weight: 900;
+            text-align: center;
+            color: #fff0c0;
+            text-shadow: 0 0 5px #ffaa55;
+            opacity: 0;
+            visibility: hidden;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.01s ease;
+            width: 70px;
+            pointer-events: auto;
+            background: transparent;
+        }
+        .letter-card.revealed { opacity: 1; visibility: visible; text-shadow: 0 0 12px gold; color: #FFFFDD; }
+        .letter-card:active { transform: translate(-50%, -50%) scale(0.92); }
+
+        .flashlight-cursor {
+            position: fixed;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+            background: radial-gradient(circle, rgba(255, 245, 170, 0.95) 0%, rgba(255, 235, 120, 0.7) 40%, rgba(0, 0, 0, 0) 80%);
+            mix-blend-mode: hard-light;
+            transform: translate(-50%, -50%);
+            display: none;
+            filter: blur(2px);
+        }
+
+        .feedback-bottom {
+            position: fixed;
+            bottom: 20px;
+            left: 16px;
+            right: 16px;
+            background: #1f1b10e0;
+            border-radius: 60px;
+            padding: 10px 16px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #FFE6B3;
+            z-index: 999999;
+            backdrop-filter: blur(8px);
+            border: 1px solid #ffcd7e;
+            pointer-events: none;
+        }
+
+        .nav-buttons-bottom {
+            position: fixed;
+            bottom: 90px;
+            right: 30px;
+            left: auto;
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px;
+            z-index: 999999;
+            pointer-events: auto;
+        }
+
+        .bottom-btn {
+            background: #ffb347;
+            border: none;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 10px 28px;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #7a3e0a;
+            font-family: 'Century Gothic', cursive;
+        }
+        .bottom-btn:active { transform: translateY(2px); box-shadow: none; }
+
+        .start-game-btn {
+            background: #ffaa44;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 12px 32px;
+            border-radius: 80px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #7a3e0a;
+            color: #2c1a00;
+        }
+
+        .final-message-container { flex: 1; display: flex; align-items: flex-start; justify-content: center; margin-top: 12vh; margin-bottom: 20px; }
+        .final-message-box { background: linear-gradient(135deg, #0b2b1e, #1a3a2a); border-radius: 60px; padding: 30px 30px; text-align: center; border: 3px solid #ffd966; box-shadow: 0 0 40px rgba(255, 217, 102, 0.4); backdrop-filter: blur(4px); max-width: 90%; z-index: 300; }
+        .final-message-text { font-size: 2rem; font-weight: bold; color: #FFE6B3; text-shadow: 0 0 10px #ffaa33; line-height: 1.4; }
+        @media (max-width: 600px) {
+            .final-message-text { font-size: 1.3rem; }
+            .final-message-box { padding: 20px 18px; }
+            .final-message-container { margin-top: 8vh; }
+        }
+
+        .gentle-shower {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .gentle-letter {
+            position: absolute;
+            font-size: 2rem;
+            font-weight: bold;
+            animation: floatUpGentle 4s ease-out forwards;
+            will-change: transform, opacity;
+            text-shadow: 0 0 5px rgba(0,0,0,0.3);
+            opacity: 0.7;
+        }
+        @keyframes floatUpGentle {
+            0% { transform: translateY(0) rotate(0deg) scale(0.5); opacity: 0.6; }
+            20% { opacity: 0.9; }
+            100% { transform: translateY(-100vh) rotate(360deg) scale(1.3); opacity: 0; }
+        }
+
+        .music-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.4rem;
+            cursor: pointer;
+            z-index: 10000;
+            border: 1px solid #ffcc77;
+            color: #ffdd99;
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .music-toggle:active { transform: scale(0.95); }
+
+        @media (max-width: 550px) {
+            .letter-card { font-size: 2.2rem; width: 55px; }
+            .word-btn { font-size: 1rem; min-width: 100px; padding: 8px 12px; }
+            .torch-icon-header { font-size: 2rem; }
+            .clear-word-btn { width: 36px; height: 36px; font-size: 1.2rem; }
+            .gentle-letter { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="fixed-background">
+        <div style="width:100%; height:100%; background:#020617;"></div>
+    </div>
+    <div class="houses-svg-bg">
+        <svg viewBox="0 0 1550 250" preserveAspectRatio="xMidYMid meet">
+            <!-- Дома слева -->
+            <rect x="10" y="50" width="60" height="200" fill="#0a121c" stroke="#ffcc77" stroke-width="1"/>
+            <rect x="20" y="70" width="12" height="16" fill="#ffdd99" opacity="0.8"/><rect x="45" y="70" width="12" height="16" fill="#ffdd99" opacity="0.9"/>
+            <rect x="20" y="105" width="12" height="16" fill="#ffdd99" opacity="0.85"/><rect x="45" y="105" width="12" height="16" fill="#ffdd99" opacity="0.8"/>
+            <rect x="32" y="140" width="12" height="16" fill="#ffdd99" opacity="0.9"/>
+
+            <rect x="100" y="35" width="55" height="215" fill="#0a121c" stroke="#ffcc77" stroke-width="1"/>
+            <rect x="110" y="55" width="12" height="16" fill="#ffdd99" opacity="0.9"/><rect x="130" y="55" width="12" height="16" fill="#ffdd99" opacity="0.8"/>
+            <rect x="110" y="90" width="12" height="16" fill="#ffdd99" opacity="0.85"/><rect x="130" y="90" width="12" height="16" fill="#ffdd99" opacity="0.9"/>
+            <rect x="110" y="125" width="12" height="16" fill="#ffdd99" opacity="0.8"/>
+            <rect x="123" y="160" width="12" height="16" fill="#ffdd99" opacity="0.85"/>
+
+            <rect x="185" y="60" width="65" height="190" fill="#0a121c" stroke="#ffcc77" stroke-width="1"/>
+            <rect x="195" y="80" width="12" height="16" fill="#ffdd99" opacity="0.8"/><rect x="220" y="80" width="12" height="16" fill="#ffdd99" opacity="0.9"/>
+            <rect x="195" y="115" width="12" height="16" fill="#ffdd99" opacity="0.85"/><rect x="220" y="115" width="12" height="16" fill="#ffdd99" opacity="0.8"/>
+            <rect x="208" y="150" width="12" height="16" fill="#ffdd99" opacity="0.9"/>
+
+            <!-- Оригинальные дома -->
+            <rect x="280" y="40" width="80" height="210" fill="#0a121c" stroke="#ffcc77" stroke-width="1.2" stroke-opacity="0.7"/>
+            <rect x="292" y="60" width="14" height="18" fill="#ffdd99" opacity="0.9"/><rect x="318" y="60" width="14" height="18" fill="#ffdd99" opacity="0.85"/>
+            <rect x="292" y="95" width="14" height="18" fill="#ffdd99" opacity="0.8"/><rect x="318" y="95" width="14" height="18" fill="#ffdd99" opacity="0.9"/>
+            <rect x="292" y="130" width="14" height="18" fill="#ffdd99" opacity="0.85"/><rect x="318" y="130" width="14" height="18" fill="#ffdd99" opacity="0.9"/>
+            <rect x="305" y="165" width="14" height="18" fill="#ffdd99" opacity="0.8"/>
+            
+            <rect x="390" y="30" width="85" height="220" fill="#0a121c" stroke="#ffcc77" stroke-width="1"/>
+            <rect x="405" y="50" width="14" height="18" fill="#ffdd99" opacity="0.9"/><rect x="435" y="50" width="14" height="18" fill="#ffdd99" opacity="0.8"/>
+            <rect x="405" y="85" width="14" height="18" fill="#ffdd99" opacity="0.85"/><rect x="435" y="85" width="14" height="18" fill="#ffdd99" opacity="0.9"/>
+            <rect x="405" y="120" width="14" height="18" fill="#ffdd99" opacity="0.8"/><rect x="435" y="120" width="14" height="18" fill="#ffdd99" opacity="0.9"/>
+            <rect x="420" y="155" width="14" height="18" fill="#ffdd99" opacity="0.85"/>
+            
+            <rect x="505" y="45" width="100" height="205" fill="#0a121c" stroke="#ffcc77" stroke-width="1"/>
+            <rect x="525" y="65" width="15" height="18" fill="#ffdd99" opacity="0.9"/><rect x="560" y="65" width="15" height="18" fill="#ffdd99" opacity="0.8"/>
+            <rect x="525" y="100" width="15" height="18" fill="#ffdd99" opacity="0.85"/><rect x="560" y="100" width="15" height="18" fill="#ffdd99" opacity="0.9"/>
+            <rect x="525" y="135" width="15" height="18" fill="#ffdd99" opacity="0.8"/><rect x="560" y="135" width="15" height="18" fill="#ffdd99" opacity="0.9"/>
+            <rect x="543" y="170" width="15" height="18" fill="#ffdd99" opacity="0.85"/>
+            
+            <rect x="635" y="25" width="90" height="225" fill="#0a121c" stroke="#ffcc77"/>
+            <rect x="655" y="45" width="15" height="18" fill="#ffdd99" opacity="0.9"/><rect x="685" y="45" width="15" height="18" fill="#ffdd99" opacity="0.8"/>
+            <rect x="655" y="80" width="15" height="18" fill="#ffdd99" opacity="0.85"/><rect x="685" y="80" width="15" height="18" fill="#ffdd99" opacity="0.9"/>
+            <rect x="655" y="115" width="15" height="18" fill="#ffdd99" opacity="0.8"/><rect x="685" y="115" width="15" height="18" fill="#ffdd99" opacity="0.9"/>
+            <rect x="670" y="150" width="15" height="18" fill="#ffdd99" opacity="0.85"/>
+            
+            <rect x="755" y="55" width="95" height="195" fill="#0a121c" stroke="#ffcc77"/>
+            <rect x="775" y="75" width="15" height="18" fill="#ffdd99" opacity="0.9"/><rect x="810" y="75" width="15" height="18" fill="#ffdd99" opacity="0.8"/>
+            <rect x="775" y="110" width="15" height="18" fill="#ffdd99" opacity="0.85"/><rect x="810" y="110" width="15" height="18" fill="#ffdd99" opacity="0.9"/>
+            <rect x="775" y="145" width="15" height="18" fill="#ffdd99" opacity="0.8"/><rect x="810" y="145" width="15" height="18" fill="#ffdd99" opacity="0.9"/>
+            
+            <rect x="880" y="10" width="105" height="240" fill="#0a121c" stroke="#ffcc77"/>
+            <rect x="900" y="30" width="18" height="22" fill="#ffdd99" opacity="0.9"/><rect x="940" y="30" width="18" height="22" fill="#ffdd99" opacity="0.8"/>
+            <rect x="900" y="70" width="18" height="22" fill="#ffdd99" opacity="0.85"/><rect x="940" y="70" width="18" height="22" fill="#ffdd99" opacity="0.9"/>
+            <rect x="900" y="110" width="18" height="22" fill="#ffdd99" opacity="0.8"/><rect x="940" y="110" width="18" height="22" fill="#ffdd99" opacity="0.9"/>
+            <rect x="920" y="150" width="18" height="22" fill="#ffdd99" opacity="0.85"/>
+            
+            <rect x="1015" y="40" width="95" height="210" fill="#0a121c" stroke="#ffcc77"/>
+            <rect x="1035" y="60" width="15" height="18" fill="#ffdd99" opacity="0.9"/><rect x="1070" y="60" width="15" height="18" fill="#ffdd99" opacity="0.8"/>
+            <rect x="1035" y="95" width="15" height="18" fill="#ffdd99" opacity="0.85"/><rect x="1070" y="95" width="15" height="18" fill="#ffdd99" opacity="0.9"/>
+            <rect x="1035" y="130" width="15" height="18" fill="#ffdd99" opacity="0.8"/><rect x="1070" y="130" width="15" height="18" fill="#ffdd99" opacity="0.9"/>
+            
+            <rect x="1140" y="35" width="90" height="215" fill="#0a121c" stroke="#ffcc77"/>
+            <rect x="1160" y="55" width="15" height="18" fill="#ffdd99" opacity="0.9"/><rect x="1195" y="55" width="15" height="18" fill="#ffdd99" opacity="0.8"/>
+            <rect x="1160" y="90" width="15" height="18" fill="#ffdd99" opacity="0.85"/><rect x="1195" y="90" width="15" height="18" fill="#ffdd99" opacity="0.9"/>
+            <rect x="1160" y="125" width="15" height="18" fill="#ffdd99" opacity="0.8"/><rect x="1195" y="125" width="15" height="18" fill="#ffdd99" opacity="0.9"/>
+            <rect x="1178" y="160" width="15" height="18" fill="#ffdd99" opacity="0.85"/>
+            
+            <!-- ПОСЛЕДНИЙ ОРИГИНАЛЬНЫЙ ДОМ С ГРАНИЦЕЙ -->
+            <rect x="1260" y="60" width="75" height="190" fill="#0a121c" stroke="#ffcc77" stroke-width="1.2"/>
+            <line x1="1335" y1="60" x2="1335" y2="250" stroke="#ffcc77" stroke-width="2.5" stroke-opacity="1"/>
+            
+            <rect x="1275" y="80" width="14" height="18" fill="#ffdd99" opacity="0.9"/><rect x="1300" y="80" width="14" height="18" fill="#ffdd99" opacity="0.8"/>
+            <rect x="1275" y="115" width="14" height="18" fill="#ffdd99" opacity="0.85"/><rect x="1300" y="115" width="14" height="18" fill="#ffdd99" opacity="0.9"/>
+            <rect x="1288" y="150" width="14" height="18" fill="#ffdd99" opacity="0.8"/>
+            
+            <!-- Дома справа -->
+            <rect x="1365" y="45" width="70" height="205" fill="#0a121c" stroke="#ffcc77" stroke-width="1"/>
+            <rect x="1375" y="65" width="12" height="16" fill="#ffdd99" opacity="0.9"/><rect x="1400" y="65" width="12" height="16" fill="#ffdd99" opacity="0.8"/>
+            <rect x="1375" y="100" width="12" height="16" fill="#ffdd99" opacity="0.85"/><rect x="1400" y="100" width="12" height="16" fill="#ffdd99" opacity="0.9"/>
+            <rect x="1375" y="135" width="12" height="16" fill="#ffdd99" opacity="0.8"/>
+            <rect x="1388" y="170" width="12" height="16" fill="#ffdd99" opacity="0.85"/>
+
+            <rect x="1465" y="55" width="65" height="195" fill="#0a121c" stroke="#ffcc77" stroke-width="1"/>
+            <rect x="1475" y="75" width="12" height="16" fill="#ffdd99" opacity="0.9"/><rect x="1500" y="75" width="12" height="16" fill="#ffdd99" opacity="0.8"/>
+            <rect x="1475" y="110" width="12" height="16" fill="#ffdd99" opacity="0.85"/><rect x="1500" y="110" width="12" height="16" fill="#ffdd99" opacity="0.9"/>
+            <rect x="1488" y="145" width="12" height="16" fill="#ffdd99" opacity="0.8"/>
+        </svg>
+    </div>
+
+    <div class="cards-wrapper" id="cardsWrapper"></div>
+    <div id="globalFeedback" class="feedback-bottom">Запомни буквы, учись читать и составлять слова!</div>
+    <div id="bottomButtons" class="nav-buttons-bottom"></div>
+    <div class="music-toggle" id="musicToggleBtn">🔈</div>
+</div>
+
+<script>
+    window.addEventListener('load', function() {
+        const elementsToRemove = document.querySelectorAll('.global-sky-decor, .moon-large, .stars-random');
+        elementsToRemove.forEach(el => el.remove());
+    });
+
+    let bgAudio = null;
+    let musicEnabled = false;
+    let gameStarted = false;
+    let gentleAnimInterval = null;
+    let totalMistakes = 0;
+    
+    function initMusic() {
+        try {
+            bgAudio = new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3');
+            bgAudio.loop = true;
+            bgAudio.volume = 0.04;
+            bgAudio.load();
+        } catch(e) { console.warn("audio error", e); }
+        const btn = document.getElementById('musicToggleBtn');
+        btn.onclick = () => {
+            if (!bgAudio) return;
+            if (musicEnabled) {
+                bgAudio.pause();
+                musicEnabled = false;
+                btn.innerHTML = '🔈';
+            } else {
+                bgAudio.play().catch(e=>console.log);
+                musicEnabled = true;
+                btn.innerHTML = '🔊';
+            }
+        };
+    }
+    
+    function startMusic() {
+        if (!gameStarted && bgAudio) {
+            bgAudio.play().catch(e => console.log("audio play blocked"));
+            musicEnabled = true;
+            gameStarted = true;
+            document.getElementById('musicToggleBtn').innerHTML = '🔊';
+        }
+    }
+    
+    const lettersSets = {
+        1: ['А','Б','О','Г','Д','Е','И','К','Ж','Н','У','Р'],
+        2: ['С','Х','М','Ц','Ю','П','Т','О','Л','У','А','Я'],
+        3: ['В','Г','У','О','Щ','А','Ш','М','Р','Б','Д','Ы'],
+        4: ['А','С','Х','Н','З','Ы','К','У','Ё','Б','О','Я'],
+        5: ['А','Й','С','Ж','И','Т','Г','У','Л','Р','Ь','К'],
+        6: ['О','Й','У','Ф','Х','Ы','Д','Я','М','Ч','Э','А'],
+        7: ['Т','Ф','Е','Ь','О','В','Р','У','П','Л','О','К']
+    };
+    
+    const TOTAL_PAGES = 7;
+    let currentPage = 0;
+    let pagesState = [];
+    let activeWordSlot = 0;
+    let flashlightDiv = null, flashlightActive = false;
+    let hoverFrameRequest = null;
+
+    function initGame() {
+        for(let i=0; i<=TOTAL_PAGES+2; i++) pagesState[i]=null;
+        for(let p=1; p<=TOTAL_PAGES; p++) {
+            pagesState[p] = {
+                revealed: new Array(lettersSets[p].length).fill(false),
+                wordSlots: [
+                    { text: "", completed: false },
+                    { text: "", completed: false },
+                    { text: "", completed: false }
+                ],
+                allFound: false,
+                availableLetters: [...lettersSets[p]]
+            };
+        }
+    }
+
+    function randomizePositions(container) {
+        const letters = Array.from(container.querySelectorAll('.letter-card'));
+        const positions = [];
+        const minX=8, maxX=90, minY=12, maxY=52;
+        for(let letter of letters) {
+            let ok=false, attempts=0;
+            while(!ok && attempts<200) {
+                let x=minX+Math.random()*(maxX-minX);
+                let y=minY+Math.random()*(maxY-minY);
+                let collision=false;
+                for(let pos of positions) { if(Math.abs(pos.x-x)<9 && Math.abs(pos.y-y)<7) { collision=true; break; } }
+                if(!collision) { positions.push({x,y}); letter.style.left=x+'%'; letter.style.top=y+'%'; ok=true; }
+                attempts++;
+            }
+            if(!ok) { letter.style.left=(12+Math.random()*76)+'%'; letter.style.top=(15+Math.random()*35)+'%'; }
+        }
+    }
+
+    function renderWords(page) {
+        const container = document.getElementById(`wordsContainer-${page}`);
+        if(!container) return;
+        container.innerHTML='';
+        const slots = pagesState[page].wordSlots;
+        for(let i=0;i<3;i++) {
+            const wrapper = document.createElement('div');
+            wrapper.className='word-slot-wrapper';
+            const btn = document.createElement('div');
+            btn.className='word-btn';
+            if(slots[i].completed) btn.classList.add('completed');
+            if(activeWordSlot===i && !slots[i].completed && pagesState[page].allFound) btn.classList.add('active');
+            let displayText = slots[i].text || '_______';
+            if(displayText==="") displayText='_______';
+            btn.innerHTML=displayText;
+            btn.setAttribute('data-slot',i);
+            btn.setAttribute('data-page',page);
+            wrapper.appendChild(btn);
+            if(!slots[i].completed && slots[i].text!=="") {
+                const clearBtn = document.createElement('button');
+                clearBtn.innerHTML='🧹';
+                clearBtn.className='clear-word-btn';
+                clearBtn.setAttribute('data-slot',i);
+                clearBtn.onclick=(e)=>{ e.stopPropagation(); clearWord(page,i); };
+                wrapper.appendChild(clearBtn);
+            }
+            container.appendChild(wrapper);
+        }
+    }
+    
+    // ГЛАВНОЕ ПРАВИЛО: Ошибка считается ТОЛЬКО при использовании метлы
+    function clearWord(page, slotIdx) {
+        const slot = pagesState[page].wordSlots[slotIdx];
+        if (slot.text !== "") {
+            totalMistakes++; // Увеличиваем счетчик ошибок только здесь!
+        }
+        slot.text = "";
+        slot.completed = false;
+        renderWords(page);
+        updateGlobalFeedback(page);
+        checkNextButton(page);
+    }
+
+    function addLetter(page, letter) {
+        const state = pagesState[page];
+        if(!state.allFound) {
+            document.getElementById('globalFeedback').innerHTML='🔦 Нажми на фонарик, ищи буквы над домами и назови их!';
+            return;
+        }
+        const slot = state.wordSlots[activeWordSlot];
+        if(slot.completed) return;
+        slot.text += letter;
+        renderWords(page);
+        updateGlobalFeedback(page);
+        checkNextButton(page);
+    }
+
+    function setActiveWord(page, slotIdx) {
+        if(!pagesState[page].allFound) return;
+        if(pagesState[page].wordSlots[slotIdx].completed) return;
+        activeWordSlot = slotIdx;
+        renderWords(page);
+        updateGlobalFeedback(page);
+    }
+
+    function isWordDuplicate(page, word) {
+        const slots = pagesState[page].wordSlots;
+        for(let i=0; i<3; i++) {
+            if(i !== activeWordSlot && slots[i].text === word && slots[i].text !== "") {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function isValidWord(word, page) {
+        if(word.length<2) return false;
+        const availableLetters = pagesState[page].availableLetters;
+        const wordLetters = word.split('');
+        const availableCopy = [...availableLetters];
+        for(let letter of wordLetters) {
+            const idx = availableCopy.indexOf(letter);
+            if(idx===-1) return false;
+            availableCopy.splice(idx,1);
+        }
+        return true;
+    }
+
+    function completeWord(page, slotIdx) {
+        const state = pagesState[page];
+        const slot = state.wordSlots[slotIdx];
+        if(slot.text==="" || slot.completed) return;
+        
+        // 1. Проверка на дубликат (БЛОКИРУЕТ)
+        if (isWordDuplicate(page, slot.text)) {
+            document.getElementById('globalFeedback').innerHTML = '⚠️ Такое слово уже есть! Напиши другое слово!';
+            setTimeout(() => updateGlobalFeedback(page), 3000);
+            checkNextButton(page); // Скроет кнопку, если есть дубликат
+            return;
+        }
+
+        // 2. Проверка на грамматику (НЕ БЛОКИРУЕТ, только предупреждает)
+        if (!isValidWord(slot.text, page)) {
+            document.getElementById('globalFeedback').innerHTML = '⚠️ В слове допущена ошибка! Исправь ее!';
+            // Мы НЕ делаем return, позволяя ученику продолжить, но кнопка "Дальше" 
+            // появится только если нет дубликатов и заполнено 3 слота.
+        }
+
+        slot.completed = true;
+        renderWords(page);
+        updateGlobalFeedback(page);
+        checkNextButton(page);
+    }
+
+    function updateGlobalFeedback(page) {
+        if(currentPage<1 || currentPage>7) return;
+        const state = pagesState[currentPage];
+        if(!state) return;
+        const slots = state.wordSlots;
+        const allCompleted = slots.every(s=>s.completed===true);
+        const hasEmptySlot = slots.some(s=>s.text==="");
+        let fbText = "";
+        if(!state.allFound) fbText = "🔦 Нажми на фонарик, ищи буквы над домами и назови их!";
+        else if(allCompleted) fbText = "🎉 Умничка! Все слова собраны! 🎉";
+        else if(hasEmptySlot) fbText = "Собери слова, нажимая на буквы! Если допущена ошибка, нажми на метёлку 🧹.";
+        else fbText = "✨ Если ошибся — нажми 🧹 и собери заново!";
+        document.getElementById('globalFeedback').innerHTML = fbText;
+    }
+
+    // НОВАЯ, СТАБИЛЬНАЯ ЛОГИКА КНОПКИ "ДАЛЬШЕ"
+    function checkNextButton(page) {
+        if(currentPage !== page) return;
+        const state = pagesState[page];
+        if(!state) return;
+        const container = document.getElementById('bottomButtons');
+        
+        // Считаем заполненные слова (минимум 2 буквы)
+        const filledWords = state.wordSlots.map(s => s.text).filter(t => t.length >= 2);
+        
+        // Проверяем на дубликаты среди заполненных
+        const uniqueWords = new Set(filledWords);
+        const hasDuplicates = filledWords.length !== uniqueWords.size;
+
+        // Если есть дубликаты - ЗАПРЕТ на переход (кнопка не рисуется)
+        if (hasDuplicates) {
+            container.innerHTML = '';
+            document.getElementById('globalFeedback').innerHTML = '⚠️ Такое слово уже есть! Напиши другое слово! (Используйте 🧹)';
+            return;
+        }
+
+        // Если заполнено 3 слова и НЕТ дубликатов - показываем кнопку "Дальше"
+        // (Даже если есть грамматическая ошибка, как вы и просили)
+        if (filledWords.length === 3) {
+            container.innerHTML = '';
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'bottom-btn';
+            nextBtn.textContent = 'Дальше';
+            nextBtn.onclick = () => {
+                let next = currentPage + 1;
+                if(next <= TOTAL_PAGES) {
+                    currentPage = next;
+                    activeWordSlot = 0;
+                    disableFlashlight();
+                    updateUI(currentPage);
+                } else {
+                    currentPage = TOTAL_PAGES + 1;
+                    updateUI(TOTAL_PAGES + 1);
+                    startGentleLettersAnimation();
+                }
+            };
+            container.appendChild(nextBtn);
+        } else {
+            container.innerHTML = '';
+        }
+    }
+
+    function initFlashlight() {
+        if(flashlightDiv) flashlightDiv.remove();
+        flashlightDiv = document.createElement('div');
+        flashlightDiv.className='flashlight-cursor';
+        document.body.appendChild(flashlightDiv);
+        flashlightDiv.style.display='none';
+        let lastX=0,lastY=0;
+        const moveHandler=(e)=>{
+            if(!flashlightActive || currentPage<1 || currentPage>7) return;
+            let clientX,clientY;
+            if(e.touches){ clientX=e.touches[0].clientX; clientY=e.touches[0].clientY; e.preventDefault(); }
+            else { clientX=e.clientX; clientY=e.clientY; }
+            flashlightDiv.style.left=clientX+'px';
+            flashlightDiv.style.top=clientY+'px';
+            lastX=clientX; lastY=clientY;
+            if(hoverFrameRequest) cancelAnimationFrame(hoverFrameRequest);
+            hoverFrameRequest=requestAnimationFrame(()=>{ performHighSensitivityCheck(lastX,lastY); hoverFrameRequest=null; });
+        };
+        window.addEventListener('mousemove',moveHandler);
+        window.addEventListener('touchmove',moveHandler,{passive:false});
+        window.addEventListener('touchstart',moveHandler);
+    }
+
+    function performHighSensitivityCheck(x,y) {
+        if(!flashlightActive || currentPage<1 || currentPage>7) return;
+        const cardElem = document.querySelector(`.card[data-page="${currentPage}"]`);
+        if(!cardElem) return;
+        const letters = cardElem.querySelectorAll('.letter-card');
+        let anyChange=false;
+        const sensitivityPadding = 36;
+        letters.forEach((ldiv,idx)=>{
+            const rect=ldiv.getBoundingClientRect();
+            if(x>=rect.left-sensitivityPadding && x<=rect.right+sensitivityPadding && y>=rect.top-sensitivityPadding && y<=rect.bottom+sensitivityPadding){
+                const state=pagesState[currentPage];
+                if(state && !state.revealed[idx]){
+                    state.revealed[idx]=true;
+                    ldiv.classList.add('revealed');
+                    anyChange=true;
+                }
+            }
+        });
+        if(anyChange){
+            const state=pagesState[currentPage];
+            const foundCount = state.revealed.filter(v => v === true).length;
+            const totalCount = state.revealed.length;
+            if(foundCount === totalCount && !state.allFound){
+                state.allFound = true;
+                disableFlashlight();
+                document.getElementById('globalFeedback').innerHTML = `🔎 Найдено букв: ${foundCount} / ${totalCount}`;
+                setTimeout(() => {
+                    if(currentPage >= 1 && currentPage <= 7) document.getElementById('globalFeedback').innerHTML = 'Собери слова, нажимая на буквы!';
+                }, 2000);
+                checkNextButton(currentPage);
+            } else if(!state.allFound){
+                document.getElementById('globalFeedback').innerHTML=`🔎 Найдено букв: ${foundCount} / ${totalCount}`;
+            }
+        }
+    }
+
+    function enableFlashlight(){ flashlightActive=true; if(flashlightDiv) flashlightDiv.style.display='block'; }
+    function disableFlashlight(){ flashlightActive=false; if(flashlightDiv) flashlightDiv.style.display='none'; if(hoverFrameRequest) cancelAnimationFrame(hoverFrameRequest); }
+
+    function startGentleLettersAnimation() {
+        if(gentleAnimInterval) clearInterval(gentleAnimInterval);
+        const oldShower = document.querySelector('.gentle-shower');
+        if(oldShower) oldShower.remove();
+        const shower = document.createElement('div'); 
+        shower.className='gentle-shower'; 
+        document.body.appendChild(shower);
+        
+        // !!! ГАРАНТИРОВАННО ПРАВИЛЬНЫЙ НАБОР БУКВ ДЛЯ СТРАНИЦЫ 8 !!!
+        const finalLetters = ['Т', 'Ф', 'Е', 'Ь', 'О', 'В', 'Р', 'У', 'П', 'Л', 'Ъ', 'К'];
+        
+        const brightColors = ['#FF5252','#FF4081','#E040FB','#7C4DFF','#536DFE','#448AFF','#40C4FF','#18FFFF','#69F0AE','#B2FF59','#FFFF00','#FFAB40','#FF6E40'];
+        function addLetter(){
+            for(let i=0;i<3;i++){
+                const letter = finalLetters[Math.floor(Math.random() * finalLetters.length)];
+                const span=document.createElement('div'); 
+                span.className='gentle-letter'; 
+                span.textContent=letter;
+                span.style.color=brightColors[Math.floor(Math.random()*brightColors.length)];
+                span.style.fontSize=(Math.random()*30+22)+'px';
+                span.style.left=Math.random()*100+'%';
+                span.style.bottom='-5%';
+                span.style.animationDuration=4+Math.random()*3+'s';
+                span.style.fontWeight='bold';
+                span.style.textShadow='0 0 8px rgba(0,0,0,0.5)';
+                shower.appendChild(span);
+                setTimeout(()=>span.remove(),5000);
+            }
+        }
+        addLetter();
+        gentleAnimInterval = setInterval(addLetter, 400);
+    }
+
+    function buildGame(){
+        const wrapper=document.getElementById('cardsWrapper');
+        wrapper.innerHTML='';
+        const legendCard=document.createElement('div'); legendCard.classList.add('card'); legendCard.setAttribute('data-page','0');
+        legendCard.innerHTML=`
+            <div class="content">
+                <div class="top-panel">
+                    <div class="title-section">
+                        <div class="main-title">✨ Волшебный Фонарик ✨</div>
+                        <div class="moon-stars-decor">
+                            <div class="moon-emojii">🌜</div>
+                            <div class="chaotic-stars">
+                                <span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="start-game-btn" id="startGameBtn">🌟 Начать игру →</button>
+                </div>
+                <div class="legend-text">
+                    <p>📖 Однажды в городе Букв случилась беда:</p>
+                    <p>тёмной ночью злой Ветер разбросал все слова и они рассыпались на отдельные буквы.</p>
+                    <p>Ты — спасатель! Фонариком наведи луч света на разбросанные буквы</p>
+                    <p>и собери правильно слова.</p>
+                </div>
+            </div>`;
+        wrapper.appendChild(legendCard);
+        
+        for(let p=1; p<=7; p++){
+            const shuffled=[...lettersSets[p]];
+            for(let i=shuffled.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]; }
+            const lettersHtml=shuffled.map((l,idx)=>`<div class="letter-card" data-letter-idx="${idx}" data-letter="${l}">${l}</div>`).join('');
+            const pageDiv=document.createElement('div'); pageDiv.classList.add('card'); pageDiv.setAttribute('data-page',p);
+            pageDiv.innerHTML=`
+                <div class="content">
+                    <div class="top-panel">
+                        <div class="title-section">
+                            <div class="main-title">✨ Волшебный Фонарик ✨</div>
+                            <div class="moon-stars-decor">
+                                <div class="moon-emojii">🌜</div>
+                                <div class="chaotic-stars">
+                                    <span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="torch-icon-header" id="torchBtn-${p}">🔦</button>
+                        <div class="page-badge">Страница ${p}</div>
+                    </div>
+                    <div class="words-builder-top">
+                        <div class="word-buttons" id="wordsContainer-${p}"></div>
+                    </div>
+                    <div class="city-scene">
+                        <div class="letters-area" id="lettersArea-${p}" style="position:relative; width:100%; height:100%; min-height:320px;">${lettersHtml}</div>
+                    </div>
+                </div>`;
+            wrapper.appendChild(pageDiv);
+        }
+        
+        const finalDiv=document.createElement('div'); finalDiv.classList.add('card'); finalDiv.setAttribute('data-page','8');
+        finalDiv.innerHTML=`<div class="content"><div class="top-panel"><div class="main-title" style="font-size:1.8rem;">🎉 Спасатель, поздравляем тебя! 🎉</div></div><div class="final-message-container"><div class="final-message-box"><div class="final-message-text" id="finalMessage"></div></div></div></div>`;
+        wrapper.appendChild(finalDiv);
+        
+        for(let p=1;p<=7;p++){ const area=document.getElementById(`lettersArea-${p}`); if(area) randomizePositions(area); renderWords(p); }
+        attachEvents();
+        updateUI(0);
+    }
+
+    function attachEvents(){
+        document.addEventListener('click',(e)=>{
+            const torchBtn=e.target.closest('.torch-icon-header');
+            if(torchBtn && currentPage>=1 && currentPage<=7){ if(!flashlightDiv) initFlashlight(); if(flashlightActive) disableFlashlight(); else enableFlashlight(); return; }
+            const wordBtn=e.target.closest('.word-btn');
+            if(wordBtn && currentPage>=1 && currentPage<=7 && pagesState[currentPage]?.allFound){ const slotIdx=parseInt(wordBtn.getAttribute('data-slot')); if(!isNaN(slotIdx)) setActiveWord(currentPage,slotIdx); return; }
+            const letterDiv=e.target.closest('.letter-card');
+            if(letterDiv && letterDiv.classList.contains('revealed') && currentPage>=1 && currentPage<=7){ addLetter(currentPage,letterDiv.getAttribute('data-letter')); return; }
+            const startBtn=e.target.closest('#startGameBtn');
+            if(startBtn && currentPage===0){ 
+                startMusic(); 
+                currentPage=1; 
+                disableFlashlight(); 
+                updateUI(1); 
+            }
+        });
+        document.addEventListener('dblclick',(e)=>{
+            const wordBtn=e.target.closest('.word-btn');
+            if(wordBtn && currentPage>=1 && currentPage<=7 && pagesState[currentPage]?.allFound){ 
+                const slotIdx=parseInt(wordBtn.getAttribute('data-slot')); 
+                completeWord(currentPage,slotIdx); 
+            }
+        });
+    }
+
+    function updateUI(page){
+        const wrapper=document.getElementById('cardsWrapper');
+        wrapper.style.transform=`translateX(${-page*100}%)`;
+        if(flashlightDiv) flashlightDiv.style.display='none';
+        flashlightActive=false;
+        if(page>=1 && page<=7){
+            activeWordSlot=0;
+            const state=pagesState[page];
+            const card=document.querySelector(`.card[data-page="${page}"]`);
+            if(card && state){
+                const letters=card.querySelectorAll('.letter-card');
+                letters.forEach((l,i)=>{ if(state.revealed[i]) l.classList.add('revealed'); else l.classList.remove('revealed'); });
+                renderWords(page);
+                updateGlobalFeedback(page);
+                if(!state.allFound) document.getElementById('globalFeedback').innerHTML='🔦 Нажми на фонарик, ищи буквы над домами и назови их!';
+            }
+            checkNextButton(page);
+            document.getElementById('bottomButtons').style.display='flex';
+        } else if(page===8){
+            document.getElementById('globalFeedback').style.display='none';
+            document.getElementById('bottomButtons').style.display='none';
+            const finalMsgDiv = document.getElementById('finalMessage');
+            
+            // ФИНАЛЬНАЯ ПРОВЕРКА ПО МЕТЛЕ
+            if(totalMistakes === 0) {
+                finalMsgDiv.innerHTML = '✨ Умничка! Ты отличный спасатель! Развеял чары Ветра и наполнил город разными словами! ✨';
+            } else {
+                finalMsgDiv.innerHTML = '🌟 Ты уже знаешь столько букв! Осталось научиться правильно соединять их вместе и тогда чары Ветра развеются, а город снова наполнится разными словами! 🌟';
+            }
+            startGentleLettersAnimation();
+        } else if(page===0){
+            document.getElementById('bottomButtons').style.display='none';
+            document.getElementById('globalFeedback').innerHTML = 'Запомни буквы, учись читать и составлять слова!';
+            document.getElementById('globalFeedback').style.display='block';
+        }
+    }
+
+    initGame();
+    buildGame();
+    initFlashlight();
+    initMusic();
+</script>
+</body>
+</html>
